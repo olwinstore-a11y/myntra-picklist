@@ -101,7 +101,7 @@
             <div class="file-upload-zone" onclick="document.getElementById('csvInput').click()">
                 <div class="upload-icon">📄</div>
                 <div class="upload-text">
-                    <strong>Tap to Upload Picklist CSV File</strong>
+                    <strong>Tap to Upload New Picklist CSV File</strong>
                     <span>Select downloaded Myntra Picklist CSV on phone or PC</span>
                 </div>
                 <input type="file" id="csvInput" accept=".csv" style="display:none" onchange="handleFileUpload(event)">
@@ -152,10 +152,39 @@
     </div>
 
     <script>
+        // Default initial real dataset extracted from Myntra CSV downloads
+        const defaultInitialItems = [
+            {"sku":"OK083_34","name":"OLWIN KIDZ Boys Smart Striped Casual Shirt","size":"34","qty":1,"picklists":["OP20987271"]},
+            {"sku":"OK087_2_30","name":"OLWIN KIDZ Boys Smart Striped Casual Shirt","size":"30","qty":1,"picklists":["OP20996217"]},
+            {"sku":"OK043_36","name":"OLWIN KIDZ Boys Smart Tartan Checks Checked Casual Shirt","size":"36","qty":1,"picklists":["OP20996217"]},
+            {"sku":"OK146_1_32","name":"OLWIN KIDZ Boys Smart Casual Shirt","size":"32","qty":1,"picklists":["OP20986027"]},
+            {"sku":"OK085_32","name":"OLWIN KIDZ Boys Smart Striped Casual Shirt","size":"32","qty":2,"picklists":["OP20995154","OP20996517"]},
+            {"sku":"OK142_2_26","name":"OLWIN KIDZ Boys Smart Printed Casual Shirt","size":"26","qty":1,"picklists":["OP20985632"]},
+            {"sku":"OK147_1_34","name":"OLWIN KIDZ Boys Smart Casual Shirt","size":"34","qty":1,"picklists":["OP20990196"]},
+            {"sku":"OK098_3_32","name":"OLWIN KIDZ Boys Smart Tartan Checks Checked Casual Shirt","size":"32","qty":1,"picklists":["OP20997120"]},
+            {"sku":"OK111_2_32","name":"OLWIN KIDZ Boys Smart Striped Casual Shirt","size":"32","qty":1,"picklists":["OP20996517"]},
+            {"sku":"OK098_3_34","name":"OLWIN KIDZ Boys Smart Tartan Checks Checked Casual Shirt","size":"34","qty":1,"picklists":["OP20996523"]},
+            {"sku":"CAD20_1_XL","name":"CADLINE Men Ethnic Motifs Printed Regular Kurta with Churidar","size":"XL","qty":1,"picklists":["OP20985633"]},
+            {"sku":"CAD02_2_S","name":"CADLINE Men Ethnic Motifs Regular Kurta with Trousers","size":"S","qty":1,"picklists":["OP20986558"]},
+            {"sku":"OK099_1_36","name":"OLWIN KIDZ Boys Smart Striped Casual Shirt","size":"36","qty":1,"picklists":["OP20996799"]},
+            {"sku":"OK171_1_30","name":"OLWIN KIDZ Boys Smart Tartan Checks Checked Casual Shirt","size":"30","qty":1,"picklists":["OP20993019"]}
+        ];
+
+        const defaultInitialPicklists = [
+            "OP20986027","OP20985633","OP20995154","OP20990196","OP20996217","OP20997120",
+            "OP20996523","OP20993019","OP20996799","OP20987271","OP20986558","OP20985632","OP20996517"
+        ];
+
         let state = { items: [], picklists: [], packedUnits: {}, searchQuery: '', lastUpdated: 'Just now' };
 
         document.addEventListener('DOMContentLoaded', () => {
             loadFromLocalStorage();
+            if (state.items.length === 0) {
+                state.items = defaultInitialItems;
+                state.picklists = defaultInitialPicklists;
+                state.lastUpdated = new Date().toLocaleTimeString();
+                saveToLocalStorage();
+            }
             renderApp();
         });
 
@@ -210,7 +239,6 @@
 
             const newItems = Object.values(itemMap);
             if (newItems.length > 0) {
-                // Merge with existing items
                 const mergedMap = {};
                 state.items.concat(newItems).forEach(it => {
                     const key = `${it.sku}_${it.size}`;
